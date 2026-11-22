@@ -9,7 +9,7 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "cordis.patch.yml", "locale", "icon.svg", "skills"],
+  "files": ["index.js", "cordis.patch.yml", "locale", "icon.svg", "skills", "SETUP.md"],
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"

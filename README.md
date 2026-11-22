@@ -32,6 +32,7 @@
 
 - `environment.json` 里配 ffmpeg/ffprobe/模型/python；该 python 需装 faster-whisper、jieba、Pillow、pyJianYingDraft、numpy。
 - 烧录预览需要 ffmpeg。
+- **换到另一台电脑**：见 [SETUP.md](SETUP.md)（装依赖、下模型、改路径、剪映草稿目录）。
 
 ## 限制
 
