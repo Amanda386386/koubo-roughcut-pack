@@ -1,0 +1,4 @@
+- insert:
+    - id: koubo-roughcut-pack
+      name: "@local/koubo-roughcut-pack"
+      config: {}

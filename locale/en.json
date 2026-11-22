@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Talking-head rough cut and caption pack",
+    "description": "One-stop talking-head pipeline: aligns the video to the script, removes retakes, stumbles and long pauses, then applies the Douyin three-layer caption packaging (fixed title, left-aligned keywords, search-keyword yellow subtitles, optional bilingual English and sound effects), and delivers the result as a layered Jianying draft."
+  }
+}

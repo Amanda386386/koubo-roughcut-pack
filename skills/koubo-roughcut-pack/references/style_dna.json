@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "skill": "douyin-koubo-caption-pack",
+    "source": "D:/midea crawler/安装/MediaCrawler/data/dy/media/7560486245593091387/video.mp4",
+    "source_platform": "抖音",
+    "analyzed_at": "2026-11-19",
+    "updated_at": "2026-11-22（本项目：搜索关键词黄字 / 音效+跳动 / 双语 / 剪映草稿）",
+    "probe": {
+      "width": 720,
+      "height": 1280,
+      "fps": 30.0,
+      "duration_s": 123.27,
+      "frames": 3698,
+      "video_codec": "h264 high yuv420p bt709",
+      "audio": "aac lc 44.1kHz stereo 128kbps",
+      "bitrate_kbps": 1725
+    }
+  },
+  "canvas": {
+    "reference": [720, 1280],
+    "target": [1080, 1920],
+    "scale": 1.5,
+    "fps": 30,
+    "layout_rel": {
+      "title_block_top": 0.088,
+      "title_line1_center_y": 0.183,
+      "title_line2_center_y": 0.303,
+      "subtitle_center_y": 0.766,
+      "subtitle_bottom": 0.783,
+      "subtitle_center_x": 0.552,
+      "subtitle_en_bottom": 0.815,
+      "keywords_left_x": 0.083,
+      "keywords_line_center_y": [0.843, 0.874, 0.918]
+    }
+  },
+  "title": {
+    "lines": ["海南注册外贸公司", "外贸公司注册流程及费用"],
+    "role": "全片常驻，不做动画；第一行=地域+身份，第二行=具体问题/流程",
+    "font_family": "圆角粗黑体（思源柔黑 Heavy / 汉仪正圆 85 / 阿里妈妈方圆体）；没有圆体用 微软雅黑 Bold",
+    "font_size_px": {"ref720": 65, "target1080": 98, "auto_fit": "长文案自动降到 90，单行不超 990px"},
+    "ink_height_px": {"ref720": 57, "target1080": 85},
+    "line_pitch_px": {"ref720": 103, "target1080": 154},
+    "line_centers_y": [234, 388],
+    "line1_style": {
+      "fill": "#FFFFFF",
+      "stroke_inner": {"color": "#E4007F", "width_px_1080": 11},
+      "stroke_outer": {"color": "#FFE500", "width_px_1080": 20},
+      "shadow": {"color": "#4C7FE0", "dx": 5, "dy": 6, "blur": 0}
+    },
+    "line2_style": {
+      "fill_gradient": ["#FFFFFF", "#FFF400"],
+      "fill_gradient_direction": "top->bottom",
+      "stroke": {"color": "#1E6BE6", "width_px_1080": 10},
+      "glow": {"color": "#5FD7C8", "spread_px_1080": 15, "blur_px_1080": 9}
+    }
+  },
+  "keywords": {
+    "lines": ["海南注册外贸公司流程", "海南外贸公司注册多少钱", "海南进出口权代办"],
+    "role": "左下常驻三行长尾关键词，全片不变，吃搜索流量；每行都是“地名+业务词”",
+    "font_family": "同标题",
+    "font_size_px": {"ref720": 40, "target1080": 44},
+    "align": "left",
+    "left_x_px": 90,
+    "line_centers_y": [1618, 1686, 1754],
+    "line_pitch_px": 67,
+    "style": {
+      "fill_gradient": ["#D8F4FF", "#7FB4E8"],
+      "fill_gradient_direction": "top->bottom",
+      "stroke_inner_white": {"width_px_1080": 3},
+      "stroke_outer": {"color": "#1A50AF", "width_px_1080": 11},
+      "glow": {"color": "#5FD7C8", "spread_px_1080": 13, "blur_px_1080": 8}
+    }
+  },
+  "subtitle": {
+    "role": "逐句字幕，跟语音走；单行不折行；白字黑边，搜索关键词转黄",
+    "font_family": "黑体粗体（微软雅黑 Bold / 思源黑体 Heavy）",
+    "font_size_px": {"ref720": 60, "target1080": 75},
+    "ass_fontsize": {"note": "libass 在 Windows 有 0.75 倍 DPI 缩放：ASS 120 → 90px；要 75px 用 100", "value": 100},
+    "stroke": {"color": "#000000", "width_px_1080": 7},
+    "shadow": {"color": "#000000", "dx": 0, "dy": 2, "blur_px": 2},
+    "fill": "#FFFFFF",
+    "center_x_px": 595,
+    "center_y_px": 1470,
+    "ink_bottom_px": 1504,
+    "ass_margin_v": 405,
+    "max_line_width_em": 10.4,
+    "max_chars": 10,
+    "emphasis": {
+      "color": "#F7EE0F",
+      "rule": "只标能搜到本条视频的关键词；没有搜索价值就全白；数字照标",
+      "examples": ["营业执照", "经营范围", "货物进出口", "技术进出口", "进出口权", "注册地址", "1000-2000", "13%", "3%"]
+    },
+    "line_duration_s": "1.5-2.5"
+  },
+  "subtitle_en": {
+    "role": "中文下方的英文副字幕，逐条同步",
+    "font_family": "粗斜体无衬线（Work Sans ExtraBold Italic / Arial Bold Italic）",
+    "font_size_px": 42,
+    "min_font_px": 26,
+    "max_width_px": 940,
+    "center_x_px": 595,
+    "bottom_px": 1565,
+    "ass_position": "\\an2\\pos(595,1565)",
+    "stroke_px": 5,
+    "translation": "按句意译，再按该句各中文块字数比例切到每条；中英逐条同步",
+    "jianying": {"font": "Work_Sans_ExtraBoldItalic", "size_formula": "px/10.5", "transform_y": -0.609}
+  },
+  "highlight_keywords": {
+    "rule": "黄字 = 用户在抖音能搜到本条视频的词（业务/地域长尾词）+ 数字；其余保持白色",
+    "not_highlighted_examples": ["就觉得又贵又麻烦", "其实呢", "这些都是我天天在跑的活", "经常有内陆老板问我"],
+    "max_per_line": 2
+  },
+  "sfx": {
+    "mode": "仅 B 搜索强化模式；A 参考复刻模式无音效",
+    "numbers": ["8年", "三到五个", "5年", "1000-2000", "13%", "3%", "3个", "一周", "2个股东"],
+    "strong_terms": ["货物进出口", "技术进出口", "进出口代理", "进出口权", "出口退税", "进出口备案"],
+    "sounds": {"number": "ding", "strong": "dong"},
+    "volume": 0.18,
+    "rule": "落点=字幕起点；不重叠、不盖人声；音量按源峰值再校"
+  },
+  "animation": {
+    "subtitle_change": "硬切，0 动画（A/B 都一样）",
+    "emphasis_pop": "B 模式：带音效的重点行做一次 0.3s 轻微放大（剪映 TextIntro.轻微放大）",
+    "title": "静止",
+    "keywords": "静止",
+    "transitions": "全片硬切",
+    "sfx": "仅 B 模式"
+  },
+  "audio": {
+    "integrated_lufs": -14.0,
+    "lra_lu": 4.0,
+    "true_peak_dbfs": -1.5,
+    "delivery": "loudnorm=I=-14:TP=-1.5:LRA=4；加音效后重新归一，音效峰值不高于人声"
+  },
+  "cuts": {
+    "rule": "在粗剪（talking-head-roughcut）断句/换气处硬切；不插 B-roll、不插卡片"
+  },
+  "jianying": {
+    "engine": "pyJianYingDraft 0.3.1",
+    "format": "明文旧格式草稿（剪映 11.x 打开自动迁移加密）",
+    "root": "C:/Users/<user>/AppData/Local/JianyingPro/User Data/Projects/com.lveditor.draft",
+    "tracks": ["口播底片", "顶部标题", "左下关键词", "字幕", "英文字幕", "音效"],
+    "text_size_formula": "px/10.5（1080 宽画布）",
+    "yellow_range": "materials.texts[i].content.styles 追加 {range, fill}",
+    "draft_id": "必须新 UUID，不能用模板 id"
+  }
+}
