@@ -4,13 +4,15 @@
 依赖：pyJianYingDraft 0.3.1。
 
 用法：
-    python make_jianying_draft.py --name "海南外贸_口播三件套_可编辑" \
-        --video src.mp4 --title title.png --keywords keywords.png \
-        --lines lines.json --sfx-ding ding.wav --sfx-dong dong.wav
+    python make_jianying_draft.py --video src.mp4 --title title.png --keywords keywords.png \
+        --lines lines.json --sfx-ding ding.wav --sfx-dong dong.wav [--name "片名"]
+
+每次运行都新建一个草稿：省略 --name 时按「视频名_口播三件套_日期时间」自动命名；
+同名草稿已存在时自动加序号（_2、_3…），**绝不覆盖或复用旧草稿**。
 
 轨道：口播底片 / 顶部标题 / 左下关键词 / 字幕 / 英文字幕 / 音效
 - 中文字幕 75px（剪映 size 7.0），中线 595、中心 1470
-- 英文字幕 42px（size≈px/10.5），中心 1545，字体 Work Sans ExtraBold Italic
+- 英文字幕 42px（size≈px/10.5），顶边 1510（贴中文底约 6px），字体 Work Sans ExtraBold Italic
 - 黄字按字符区间写入 content.styles；数字/进出口行加音效 + 轻微放大
 """
 import argparse
@@ -19,6 +21,7 @@ import os
 import shutil
 import time
 import uuid
+from datetime import datetime
 
 import pyJianYingDraft as d
 
@@ -49,10 +52,20 @@ def tr(start, dur):
     return d.Timerange(a, b - a)
 
 
+def unique_draft_name(root, base):
+    """同名草稿已存在时自动加序号，保证每次都是新草稿。"""
+    name, i = base, 2
+    while os.path.exists(os.path.join(root, name)):
+        name = f"{base}_{i}"
+        i += 1
+    return name
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=DEFAULT_ROOT)
-    ap.add_argument("--name", required=True)
+    ap.add_argument("--name", default=None,
+                    help="草稿名；省略则按「视频名_口播三件套_日期时间」自动生成，同名自动加序号")
     ap.add_argument("--video", required=True)
     ap.add_argument("--title", default=None, help="顶部标题 PNG")
     ap.add_argument("--keywords", default=None, help="左下关键词 PNG")
@@ -64,9 +77,12 @@ def main():
     args = ap.parse_args()
 
     lines = json.load(open(args.lines, encoding="utf-8"))
+    stem = os.path.splitext(os.path.basename(args.video))[0]
+    base = args.name or f"{stem}_口播三件套_{datetime.now():%Y%m%d-%H%M}"
+    draft_name = unique_draft_name(args.root, base)
     folder = d.DraftFolder(args.root)
-    script = folder.create_draft(args.name, 1080, 1920, 30, allow_replace=True)
-    draft_dir = os.path.join(args.root, args.name)
+    script = folder.create_draft(draft_name, 1080, 1920, 30, allow_replace=True)
+    draft_dir = os.path.join(args.root, draft_name)
     assets = os.path.join(draft_dir, "assets")
     os.makedirs(assets, exist_ok=True)
 
@@ -177,14 +193,14 @@ def main():
     dm = json.loads(open(mp, encoding="utf-8-sig").read())
     draft_id = str(uuid.uuid4()).upper()
     dm.update({"draft_id": draft_id, "draft_fold_path": draft_dir.replace("\\", "/"),
-               "draft_root_path": args.root.replace("\\", "/"), "draft_name": args.name,
+               "draft_root_path": args.root.replace("\\", "/"), "draft_name": draft_name,
                "draft_duration": dur_us, "draft_timeline_materials_size": os.path.getsize(cp)})
     json.dump(dm, open(mp, "w", encoding="utf-8"), ensure_ascii=False, indent="\t")
 
     rmp = os.path.join(args.root, "root_meta_info.json")
     root = json.loads(open(rmp, encoding="utf-8-sig").read())
     store = root["all_draft_store"]
-    store[:] = [x for x in store if x.get("draft_name") != args.name]
+    store[:] = [x for x in store if x.get("draft_name") != draft_name]
     now = int(time.time() * 1e6)
     store.insert(0, {
         "cloud_draft_cover": False, "cloud_draft_sync": False,
@@ -196,7 +212,7 @@ def main():
         "draft_is_infinite_canvas_draft": False, "draft_is_invisible": False,
         "draft_is_pippit_draft": False, "draft_is_web_article_video": False,
         "draft_json_file": os.path.join(draft_dir, "draft_content.json").replace("\\", "/"),
-        "draft_name": args.name, "draft_new_version": "",
+        "draft_name": draft_name, "draft_new_version": "",
         "draft_root_path": args.root.replace("\\", "/"),
         "draft_timeline_materials_size": os.path.getsize(cp), "draft_type": "",
         "draft_web_article_video_enter_from": "", "pippit_avatar_url": "",

@@ -119,11 +119,13 @@ description: 口播视频一站式：拿到视频先做粗剪（去重录、删�
 ### 2.5 直接写剪映草稿（主交付）
 
 ```powershell
-& "<py>" "<skill>\scripts\make_jianying_draft.py" --name "<片名>_口播三件套" `
+& "<py>" "<skill>\scripts\make_jianying_draft.py" `
   --video "<粗剪目录>\<素材名>_粗剪.mp4" `
   --title title.png --keywords keywords.png --lines lines.json `
   --sfx-ding ding.wav --sfx-dong dong.wav
 ```
+
+**每条新视频都新建草稿**：省略 `--name` 时默认叫 `<视频名>_口播三件套_<日期时间>`；同名已存在会自动加 `_2/_3`，**绝不覆盖或复用旧草稿**。一次剪辑对应一个草稿，不要往旧草稿里堆。
 
 轨道：`口播底片 / 顶部标题 / 左下关键词 / 字幕 / 英文字幕 / 音效`；黄字按字符区间写进 content.styles。细节见 `references/jianying_draft.md`。
 
