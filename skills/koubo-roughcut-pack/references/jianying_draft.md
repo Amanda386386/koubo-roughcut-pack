@@ -41,7 +41,7 @@ C:\Users\<用户>\AppData\Local\JianyingPro\User Data\Projects\com.lveditor.draf
 - 目标中心 y → `transform_y = -(y - H/2) / (H/2)`；
   - 中文中心 1470 → `-(1470-960)/960 = -0.531`
   - 中线 595 → `transform_x = (595-540)/540 = +0.102`
-  - 英文中心 1545 → `-0.609`
+  - 英文顶 1510 → `transform_y = -((1510 + en_px/2) - 960)/960`（贴中文底约 6px；en_px 为该条英文像素字号）
 - 文本字号：`剪映 size ≈ 像素 / 10.5`（1080 宽画布，实测标定）。75px → 7.0；42px → 4.0。
 
 ## 5. 逐字符黄字（关键）
@@ -88,7 +88,7 @@ json.dump(data, open("draft_content.json", "w", encoding="utf-8"), ensure_ascii=
 
 ## 9. 常见坑
 
-- 用 `MarginV` 摆英文字幕会被 libass/剪映算偏（英文跑到中文上面）→ ASS 里用 `\pos`，剪映里用 transform_y。
+- 用 `MarginV` 摆英文字幕会被 libass/剪映算偏（英文跑到中文上面）→ ASS 里用 `\an8\pos(595,1500)`（顶部对齐、贴住中文底），剪映里按 `-( (1510+en_px/2) - 960)/960` 算 transform_y。
 - 草稿里的图片素材 `duration` 可能是 10800s 的默认值，用 `source_timerange` 控制显示长度即可。
 - 草稿被浏览器/播放器占用时覆盖会失败；先写到新文件名再删旧改名。
 - 迁移后的草稿 `draft_content.json` 是密文，脚本无法再读。

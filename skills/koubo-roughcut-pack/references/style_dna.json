@@ -93,17 +93,18 @@
     "line_duration_s": "1.5-2.5"
   },
   "subtitle_en": {
-    "role": "中文下方的英文副字幕，逐条同步",
+    "role": "中文下方的英文副字幕，逐条同步；紧贴中文底，间距约 6px",
     "font_family": "粗斜体无衬线（Work Sans ExtraBold Italic / Arial Bold Italic）",
     "font_size_px": 42,
     "min_font_px": 26,
     "max_width_px": 940,
     "center_x_px": 595,
-    "bottom_px": 1565,
-    "ass_position": "\\an2\\pos(595,1565)",
+    "top_px": 1510,
+    "gap_from_cn_px": 6,
+    "ass_position": "\\an8\\pos(595,1500)",
     "stroke_px": 5,
     "translation": "按句意译，再按该句各中文块字数比例切到每条；中英逐条同步",
-    "jianying": {"font": "Work_Sans_ExtraBoldItalic", "size_formula": "px/10.5", "transform_y": -0.609}
+    "jianying": {"font": "Work_Sans_ExtraBoldItalic", "size_formula": "px/10.5", "transform_y_formula": "-((1510 + en_px/2) - 960)/960"}
   },
   "highlight_keywords": {
     "rule": "黄字 = 用户在抖音能搜到本条视频的词（业务/地域长尾词）+ 数字；其余保持白色",

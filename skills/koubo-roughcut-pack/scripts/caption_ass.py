@@ -80,7 +80,7 @@ def main():
     ap.add_argument("--en-size", type=int, default=56)
     ap.add_argument("--en-mv", type=int, default=348)
     ap.add_argument("--en-x", type=int, default=595, help="英文绝对定位中线")
-    ap.add_argument("--en-bottom", type=int, default=1565, help="英文绝对定位底边")
+    ap.add_argument("--en-top", type=int, default=1500, help="英文绝对定位顶边（贴住中文底，默认距中文底约 6px）")
     ap.add_argument("--highlight", default="&H000FEEF7")
     args = ap.parse_args()
 
@@ -101,7 +101,7 @@ def main():
             en_size = max(30, int(round(float(ln.get("enpx", 42)) / 0.75)))
             en = ln["en"].replace("\n", " ")
             body.append(f"Dialogue: 0,{ts(ln['start'])},{ts(ln['end'])},EN,,0,0,0,,"
-                        f"{{\\an2\\pos({args.en_x},{args.en_bottom})\\fs{en_size}}}{en}")
+                        f"{{\\an8\\pos({args.en_x},{args.en_top})\\fs{en_size}}}{en}")
             n_en += 1
     Path(args.out).write_text("\n".join(body) + "\n", encoding="utf-8")
     print("saved", args.out, len(lines), "cn,", n_en, "en")

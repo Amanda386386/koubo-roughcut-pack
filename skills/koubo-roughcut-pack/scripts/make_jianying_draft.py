@@ -114,7 +114,7 @@ def main():
 
     t_en = script.append_track(d.TrackSpec(d.TrackType.text, "英文字幕"))
     en_border = d.TextBorder(color=(0.0, 0.0, 0.0), width=30.0)
-    en_y = -(1545.0 - 960.0) / 960.0
+    en_top = 1510.0  # 英文贴住中文底：中文底约 1504，英文顶 1510（间距约 6px）
     for ln in lines:
         en = ln.get("en")
         if not en:
@@ -122,6 +122,7 @@ def main():
         dur = max(0.2, ln["end"] - ln["start"])
         en_px = float(ln.get("enpx", 42))
         en_style = d.TextStyle(size=max(2.4, en_px / 10.5), color=(1.0, 1.0, 1.0), align=1)
+        en_y = -((en_top + en_px / 2.0) - 960.0) / 960.0
         seg = d.TextSegment(en, tr(ln["start"], dur), style=en_style, border=en_border,
                             font=getattr(d.FontType, args.en_font),
                             clip_settings=d.ClipSettings(transform_x=clip_x, transform_y=en_y))
