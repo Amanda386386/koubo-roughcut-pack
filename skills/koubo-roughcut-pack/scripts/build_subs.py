@@ -182,10 +182,12 @@ def main():
     en = int_keys(cfg.get("en"))
     no_split = int_keys(cfg.get("no_split"))
 
+    # 成片是剪后时间轴再整体倍速（roughcut 默认 1.1），所以这里的时长和偏移都要除以倍速
+    speed = float(plan.get("speed", 1.0) or 1.0)
     segs, sentences, chain = plan["segments"], plan["sentences"], plan["chain"]
     ranges, t0 = [], 0.0
     for seg in segs:
-        dur = seg["e"] - seg["s"]
+        dur = (seg["e"] - seg["s"]) / speed
         ranges.append((seg["s"], seg["e"], t0, t0 + dur))
         t0 += dur
 
@@ -194,7 +196,7 @@ def main():
             if t <= s:
                 return o0
             if t <= e:
-                return o0 + (t - s)
+                return o0 + (t - s) / speed
         return ranges[-1][3]
 
     def map_hi(t):
@@ -203,7 +205,7 @@ def main():
             if t <= s:
                 return prev
             if t <= e:
-                return o0 + (t - s)
+                return o0 + (t - s) / speed
             prev = o1
         return ranges[-1][3]
 

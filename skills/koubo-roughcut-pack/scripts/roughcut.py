@@ -948,7 +948,8 @@ def main() -> None:
     ap.add_argument("--from-plan", help="用已有 plan.json 直接渲染")
     ap.add_argument("--force-asr", action="store_true", help="忽略缓存的识别结果")
     ap.add_argument("--preset", default="medium", help="x264 预设，默认 medium")
-    ap.add_argument("--speed", type=float, default=1.0, help="整体倍速，如 1.1；视频 setpts + 音频 atempo 不变调")
+    ap.add_argument("--speed", type=float, default=1.1,
+                    help="整体倍速，默认 1.1（本作者口播固定更快一档）；要原速用 1.0；视频 setpts + 音频 atempo 不变调")
     ap.add_argument("--single-pass", action="store_true", help="单遍编码（更快，但码率会略低于原片）")
     cfg = ap.parse_args()
 
