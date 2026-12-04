@@ -74,8 +74,10 @@ def main():
     ap.add_argument("--sfx-dong", default=None)
     ap.add_argument("--en-font", default="Work_Sans_ExtraBoldItalic")
     ap.add_argument("--cn-size", type=float, default=75.0, help="中文字幕像素字号（默认 75）")
-    ap.add_argument("--en-top", type=float, default=1510.0,
-                    help="英文顶边 y（中文越大越要往下压，默认 1510）")
+    ap.add_argument("--en-top", type=float, default=None,
+                    help="英文顶边 y；不给就按每行中文实际字号自动贴底（推荐）")
+    ap.add_argument("--en-gap", type=float, default=4.0,
+                    help="自动贴底时英文顶边与中文底边的间距（px，默认 4）")
     ap.add_argument("--sfx-volume", type=float, default=0.18)
     args = ap.parse_args()
 
@@ -136,13 +138,19 @@ def main():
 
     t_en = script.append_track(d.TrackSpec(d.TrackType.text, "英文字幕"))
     en_border = d.TextBorder(color=(0.0, 0.0, 0.0), width=30.0)
-    en_top = float(args.en_top)  # 英文贴住中文底：中文越大，这个值越大
+    # 英文字幕贴着中文底：默认按每行中文实际字号算，中文大的行英文也相应下移一点，
+    # 这样不管中文这行是 82 还是 76，英文都紧贴、又不会压到中文上。
+    cn_center = 960.0 + 510.0  # clip_y = -510/960 对应的中文中心 y
+    fixed_top = args.en_top
+    gap = float(args.en_gap)
     for ln in lines:
         en = ln.get("en")
         if not en:
             continue
         dur = max(0.2, ln["end"] - ln["start"])
         en_px = float(ln.get("enpx", 42))
+        cn_px_line = float(ln.get("cnpx") or cn_px)
+        en_top = fixed_top if fixed_top is not None else cn_center + cn_px_line / 2.0 + gap
         en_style = d.TextStyle(size=max(2.4, en_px / 10.5), color=(1.0, 1.0, 1.0), align=1)
         en_y = -((en_top + en_px / 2.0) - 960.0) / 960.0
         seg = d.TextSegment(en, tr(ln["start"], dur), style=en_style, border=en_border,
