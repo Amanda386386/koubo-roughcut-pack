@@ -73,6 +73,9 @@ def main():
     ap.add_argument("--sfx-ding", default=None)
     ap.add_argument("--sfx-dong", default=None)
     ap.add_argument("--en-font", default="Work_Sans_ExtraBoldItalic")
+    ap.add_argument("--cn-size", type=float, default=75.0, help="中文字幕像素字号（默认 75）")
+    ap.add_argument("--en-top", type=float, default=1510.0,
+                    help="英文顶边 y（中文越大越要往下压，默认 1510）")
     ap.add_argument("--sfx-volume", type=float, default=0.18)
     args = ap.parse_args()
 
@@ -108,7 +111,8 @@ def main():
                                           source_timerange=d.Timerange(0, dur_us), volume=0.0), track)
 
     t_sub = script.append_track(d.TrackSpec(d.TrackType.text, "字幕"))
-    base_style = d.TextStyle(size=7.0, bold=True, color=(1.0, 1.0, 1.0), align=1)
+    cn_px = float(args.cn_size)
+    base_style = d.TextStyle(size=cn_px / 10.5, bold=True, color=(1.0, 1.0, 1.0), align=1)
     border = d.TextBorder(color=(0.0, 0.0, 0.0), width=40.0)
     clip_x = 55.0 / 540.0
     clip_y = -510.0 / 960.0
@@ -120,7 +124,9 @@ def main():
             style = d.TextStyle(size=6.3, bold=True, color=(1.0, 1.0, 1.0), align=1)
             cs = d.ClipSettings(transform_x=0.0, transform_y=clip_y)
         else:
-            style = base_style
+            px = float(ln.get("cnpx") or cn_px)
+            style = base_style if abs(px - cn_px) < 0.5 else d.TextStyle(
+                size=px / 10.5, bold=True, color=(1.0, 1.0, 1.0), align=1)
             cs = d.ClipSettings(transform_x=clip_x, transform_y=clip_y)
         seg = d.TextSegment(plain, tr(ln["start"], dur), style=style, border=border, clip_settings=cs)
         if ln.get("pop"):
@@ -130,7 +136,7 @@ def main():
 
     t_en = script.append_track(d.TrackSpec(d.TrackType.text, "英文字幕"))
     en_border = d.TextBorder(color=(0.0, 0.0, 0.0), width=30.0)
-    en_top = 1510.0  # 英文贴住中文底：中文底约 1504，英文顶 1510（间距约 6px）
+    en_top = float(args.en_top)  # 英文贴住中文底：中文越大，这个值越大
     for ln in lines:
         en = ln.get("en")
         if not en:

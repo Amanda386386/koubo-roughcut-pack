@@ -21,6 +21,7 @@ pack.json：
 import argparse
 import json
 import re
+from itertools import combinations
 from pathlib import Path
 
 import jieba
@@ -61,6 +62,27 @@ def clean(s: str) -> str:
     return "".join(ch for ch in s if ch not in CLEAN_CHARS)
 
 
+QUOTE_PAIRS = [("“", "”"), ("‘", "’"), ("「", "」"), ("『", "』"), ("（", "）"),
+               ("(", ")"), ("《", "》"), ('"', '"'), ("'", "'")]
+# 这些字打头不适合另起一行（介词/连词/虚词），断句时避开
+BAD_LINE_START = set("属于和把在给由就才都也的是为对跟与从向被让使")
+# 这些字结尾时不能断（「属不 / 属于」这种），断在它们后面很别扭
+BAD_LINE_END = set("不很最更太都也还就又再才只正刚已未没的着过属是和把在对跟与为将被")
+
+
+def quote_spans(text: str):
+    spans = []
+    for op, cl in QUOTE_PAIRS:
+        i = text.find(op)
+        while i >= 0:
+            j = text.find(cl, i + 1)
+            if j < 0:
+                break
+            spans.append((i, j + 1))
+            i = text.find(op, j + 1)
+    return spans
+
+
 def segment_units(text: str, kws):
     words = [w for w in jieba.cut(text) if w.strip()]
     units, pos = [], 0
@@ -97,6 +119,8 @@ def segment_units(text: str, kws):
         if kw and kw in text:
             a = text.index(kw)
             ranges.append((a, a + len(kw)))
+    # 引号里的人话整段不切，避免「别小看“以公司 / 主体申请”这句」这种断法
+    ranges.extend(quote_spans(text))
     for a, b in sorted(ranges):
         out = merge_range(out, a, b)
 
@@ -104,36 +128,49 @@ def segment_units(text: str, kws):
 
 
 def split_by_width(units, maxw: float):
-    total = sum(u[2] for u in units)
-    if total <= 0:
-        return []
-    if total <= maxw:
+    """按词边界把一句话切成 1~4 行：尽量均衡、不切关键词/引号、不留 1-2 字的孤行。"""
+    n = len(units)
+    if n <= 1:
         return ["".join(u[0] for u in units)]
-    n = int(total // maxw) + (1 if total % maxw else 0)
-    targets = [k * total / n for k in range(1, n)]
-    parts, cur, curw, ti = [], [], 0.0, 0
-    for tok, vis, w, a, b in units:
-        if cur and curw + w > maxw:
-            parts.append("".join(cur)); cur, curw = [], 0.0
-        if w > maxw and not cur:
-            s = tok
-            while text_width(s) > maxw and len(s) > 1:
-                cut = 1
-                while cut < len(s) and text_width(s[:cut + 1]) <= maxw:
-                    cut += 1
-                parts.append(s[:cut]); s = s[cut:]
-            cur = [s]; curw = text_width(s)
-            continue
-        cur.append(tok); curw += w
-        if ti < len(targets) and curw >= targets[ti] - 1e-9:
-            parts.append("".join(cur)); cur, curw = [], 0.0; ti += 1
-    if cur:
-        parts.append("".join(cur))
-    return [p for p in parts if p]
+    widths = [u[2] for u in units]
+    wtot = sum(widths)
+    if wtot <= maxw:
+        return ["".join(u[0] for u in units)]
+
+    def score_line(start, end, target):
+        w = sum(widths[start:end])
+        head = units[start][0][0] if units[start][0] else ""
+        tail = units[end - 1][0][-1] if units[end - 1][0] else ""
+        sc = 0.0
+        if w > maxw * 1.001:
+            sc += (w - maxw) * 8
+        if w < 3:
+            sc += 3.0
+        if head in BAD_LINE_START:
+            sc += 1.5
+        if tail in BAD_LINE_END and len(units[end - 1][0]) == 1:
+            sc += 3.0
+        sc += 0.45 * abs(w - target)
+        return sc
+
+    best = None
+    for k in range(2, min(4, n) + 1):
+        target = wtot / k
+        for cuts in combinations(range(1, n), k - 1):
+            idx = list(cuts) + [n]
+            sc, start, parts = 0.6 * (k - 2), 0, []
+            for end in idx:
+                sc += score_line(start, end, target)
+                parts.append("".join(u[0] for u in units[start:end]))
+                start = end
+            if best is None or sc < best[0]:
+                best = (sc, parts)
+    return best[1] if best else ["".join(u[0] for u in units)]
 
 
 def split_en(text: str, weights):
-    words = text.split()
+    # 单独的破折号不是词，去掉，否则会被分到某一行、变成一条只有「-」的英文字幕
+    words = [w for w in text.split() if w.strip("—–-")]
     n = len(weights)
     if n == 0:
         return []
@@ -149,6 +186,14 @@ def split_en(text: str, weights):
         parts.append(" ".join(words[idx:target]))
         idx = target
     parts.append(" ".join(words[idx:]))
+    # 别让一行英文以 and/the/plus 这类词结尾，往下一行挪
+    dangling = {"and", "or", "plus", "to", "of", "for", "with", "by", "from", "in", "on", "at",
+                "as", "but", "so", "that", "the", "a", "an", "its", "their", "your", "our"}
+    for i in range(len(parts) - 1):
+        ws = parts[i].split()
+        if len(ws) > 1 and ws[-1].lower().strip(",.") in dangling:
+            parts[i] = " ".join(ws[:-1])
+            parts[i + 1] = ws[-1] + " " + parts[i + 1]
     return parts
 
 
@@ -172,8 +217,16 @@ def main():
     ap.add_argument("--plan", required=True)
     ap.add_argument("--config", default=None)
     ap.add_argument("-o", "--out", default="lines.json")
-    ap.add_argument("--maxw", type=float, default=10.4, help="中文单行最大字宽（em）")
+    ap.add_argument("--maxw", type=float, default=None,
+                    help="中文单行最大字宽（em）；不给就按 --cn-px 和 990px 可用宽度算")
+    ap.add_argument("--cn-px", type=int, default=75, help="中文字幕基准像素字号，默认 75")
+    ap.add_argument("--min-px", type=int, default=70, help="为把一整个分句放一行，允许缩到的最小字号")
+    ap.add_argument("--grow", type=float, default=1.15,
+                    help="分句宽度超过 maxw 多少倍以内仍用缩字号压成一行（超过才断行）")
+    ap.add_argument("--en-base", type=int, default=42, help="英文基准像素字号，默认 42")
     args = ap.parse_args()
+    if not args.maxw:
+        args.maxw = 990.0 / args.cn_px
 
     plan = json.loads(Path(args.plan).read_text("utf-8-sig"))
     cfg = json.loads(Path(args.config).read_text("utf-8-sig")) if args.config else {}
@@ -219,11 +272,13 @@ def main():
         clauses = [c for c in (clean(c) for c in SPLIT_RE.split(raw)) if c]
 
         special = no_split.get(i)
+        cnpx = []
         if special:
             chunks = [clean(raw)]
             for k in kws:
                 if k in chunks[0]:
                     chunks[0] = chunks[0].replace(k, "[[" + k + "]]", 1)
+            cnpx = [None]
         else:
             chunks = []
             for c in clauses:
@@ -231,11 +286,27 @@ def main():
                 units = segment_units(c, kw_c)
                 if not units:
                     continue
-                for s in split_by_width(units, args.maxw):
+                w = sum(u[2] for u in units)
+                # 整句尽量一行：放不下就小幅缩字号（不低于 min_px），实在放不下才按词切开
+                if w <= args.maxw:
+                    parts = [("".join(u[0] for u in units), args.cn_px)]
+                elif 990.0 / w >= args.min_px and w <= args.maxw * args.grow:
+                    parts = [("".join(u[0] for u in units), int(990.0 / w))]
+                else:
+                    parts = []
+                    for s in split_by_width(units, args.maxw):
+                        pw = text_width(s)
+                        px = args.cn_px if pw <= args.maxw else max(args.min_px, int(990.0 / pw))
+                        parts.append((s, px))
+                for s, px in parts:
                     for k in kw_c:
                         if k in s:
                             s = s.replace(k, "[[" + k + "]]", 1)
                     chunks.append(s)
+                    if px and px != args.cn_px:
+                        cnpx.append(px)
+                    else:
+                        cnpx.append(None)
 
         if not chunks:
             continue
@@ -249,9 +320,11 @@ def main():
             if j == len(chunks) - 1:
                 end = E
             item = {"start": round(cur, 2), "end": round(end, 2), "text": c, "si": i}
+            if j < len(cnpx) and cnpx[j]:
+                item["cnpx"] = cnpx[j]
             if en_parts[j]:
                 item["en"] = en_parts[j]
-                item["enpx"] = fit_en_px(en_parts[j])
+                item["enpx"] = fit_en_px(en_parts[j], base=args.en_base)
             if special:
                 item.update(special)
             marked = re.findall(r"\[\[(.*?)\]\]", c)
