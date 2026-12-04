@@ -154,14 +154,25 @@ def render_line(text, center, spec, font_path, size):
     return small, (left, top)
 
 
-def build(kind, texts, font_path, out_path, size_override=None, left_x=None):
+def build(kind, texts, font_path, out_path, size_override=None, left_x=None, sizes=None):
     cfg = STYLE[kind]
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     base = size_override or cfg["size"]
     max_px = 990.0 if kind == "title" else 960.0
-    size = fit_common(texts, base, max_px, font_path)
+    if sizes:
+        # 每行一个基准字号（如「海南危化证」140、副句 76），仍按画布宽度逐行自动缩
+        per = (list(sizes) + [base] * len(texts))[:len(texts)]
+        line_sizes = []
+        for text, b in zip(texts, per):
+            s = int(b)
+            while s > 20 and text_px(text, s, font_path) > max_px:
+                s -= 1
+            line_sizes.append(s)
+    else:
+        line_sizes = [fit_common(texts, base, max_px, font_path)] * len(texts)
     for i, text in enumerate(texts):
         spec = cfg["lines"][0] if kind == "keywords" else cfg["lines"][min(i, len(cfg["lines"]) - 1)]
+        size = line_sizes[i]
         if left_x is not None:
             part, _ = render_line(text, (0, 0), spec, font_path, size)
             dest = (left_x - PAD, cfg["line_centers"][i][1] - part.height // 2)
@@ -170,7 +181,7 @@ def build(kind, texts, font_path, out_path, size_override=None, left_x=None):
             dest = (max(0, pos[0]), max(0, pos[1]))
         img.alpha_composite(part, dest=dest)
     img.save(out_path)
-    print("saved", out_path, img.size, "size", size, "left", left_x)
+    print("saved", out_path, img.size, "sizes", line_sizes, "left", left_x)
 
 
 def main():
@@ -180,12 +191,15 @@ def main():
     ap.add_argument("--text", default=None, help="用 | 分隔的多行文本")
     ap.add_argument("--font", default=None)
     ap.add_argument("--size", type=int, default=None, help="基准字号（会按宽度自动缩）")
+    ap.add_argument("--sizes", default=None,
+                    help="逐行字号，逗号分隔，如 \"138,76\"；缺省行沿用 --size")
     ap.add_argument("--left", type=int, default=None, help="左对齐时墨迹左边界 x（关键词必用）")
     args = ap.parse_args()
     texts = args.text.split("|") if args.text else DEFAULT_TEXT[args.kind]
     font = args.font or STYLE[args.kind]["font"]
     out = args.out or f"{args.kind}.png"
-    build(args.kind, texts, font, out, args.size, args.left)
+    sizes = [int(x) for x in args.sizes.split(",")] if args.sizes else None
+    build(args.kind, texts, font, out, args.size, args.left, sizes)
 
 
 if __name__ == "__main__":
