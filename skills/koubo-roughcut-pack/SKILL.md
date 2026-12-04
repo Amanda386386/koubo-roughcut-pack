@@ -85,9 +85,11 @@ description: 口播视频一站式：拿到视频先做粗剪（去重录、删�
 ### 2.2 出叠层 PNG
 
 ```powershell
-& "<py>" "<skill>\scripts\render_overlay.py" title --text "海南注册外贸公司|外贸公司注册流程及费用" -o title.png
-& "<py>" "<skill>\scripts\render_overlay.py" keywords --text "海南注册外贸公司流程|海南外贸公司注册多少钱|海南进出口权代办" --size 44 --left 90 -o keywords.png
+& "<py>" "<skill>\scripts\render_overlay.py" title --text "海南危化证|上下游资质" --sizes "116,92" -o title.png
+& "<py>" "<skill>\scripts\render_overlay.py" keywords --text "海南危化证上下游资质|危化证供应商资质|危化证运输方资质" --size 44 --left 90 -o keywords.png
 ```
+
+`--sizes` 逐行给字号：两行标题里「海南危化证」那行给大一点（116）、另一行给 92，视觉上主次分明；不给就两行同一个字号。
 
 ### 2.3 出字幕数据（黄字 + 可选英文）
 
@@ -103,10 +105,12 @@ description: 口播视频一站式：拿到视频先做粗剪（去重录、删�
 ```
 
 ```powershell
-& "<py>" "<skill>\scripts\build_subs.py" --plan "<粗剪目录>\plan.json" --config pack.json -o lines.json
+& "<py>" "<skill>\scripts\build_subs.py" --plan "<粗剪目录>\plan.json" --config pack.json --cn-px 82 --en-base 50 -o lines.json
 ```
 
 黄字规则：**只标搜得到这条视频的词**（业务/地域长尾词）+ 数字；没有搜索价值就全白；一屏最多 2 处。
+
+断句规则：**一个分句（逗号/句号之间）一条字幕**；分句太长（超过 `990 ÷ 中文字号` 个字）才断，断的时候不切关键词、不切引号里的话、不留 1–2 字的孤行，也不让「属/把/和/要」这类字打头。想要整句不断就把 `--grow` 调大（允许缩字号压成一行）。
 
 ### 2.4 出音效底（预览用）
 
@@ -142,7 +146,7 @@ ffmpeg -y -i "<粗剪.mp4>" -i title.png -i keywords.png -i sfx.wav `
 
 - [ ] 剪映草稿在草稿列表里，6 条轨道齐全（底片/标题/关键词/字幕/英文字幕/音效）。
 - [ ] 黄字只落在搜索关键词上，没有关键词的行全白。
-- [ ] 英文紧贴中文下方（顶边 1510，间距约 6px）、小一号粗斜体，不挡左下关键词。
+- [ ] 英文紧贴中文下方（逐行算：中文底 + 4px，中文大字号的行走低一点）、小一号粗斜体，不挡左下关键词。
 - [ ] 音效只落在数字/进出口词，数量 ≤20，不盖人声。
 - [ ] 粗剪成片的码率/分辨率没被包装改动（包装只叠字，不重切画面）。
 - [ ] 预览 MP4 若有：-14~-15 LUFS、TP ≤ -1.0dB。
@@ -156,7 +160,12 @@ ffmpeg -y -i "<粗剪.mp4>" -i title.png -i keywords.png -i sfx.wav `
 | 粗剪 | `--zoom-cycle` | 1.0,1.09 | 太跳→1.0,1.05 |
 | 粗剪 | `--speed` | **1.1** | 本作者口播默认 1.1（不变调）；要原速用 1.0，还想更紧→1.15 |
 | 粗剪 | `--overrides` | 无 | 报告里「需要人工确认」的句子 |
-| 包装 | `--size`（字幕） | 100（=75px） | 要更小→90 |
+| 包装 | `--cn-size`（中文字幕） | 75px | 本作者口播用 **82**；再大→88（一行能放的字会变少） |
+| 包装 | `--cn-px`（build_subs） | 跟 `--cn-size` 一致 | 它决定「一行最多几个字」，要跟字幕字号对齐 |
+| 包装 | `--grow` / `--min-px`（build_subs） | 1.15 / 70 | 想让长分句别断行→调大 grow；不想缩太小→调高 min-px |
+| 包装 | `--en-base`（build_subs） | 42 | 英文基准字号，本作者口播用 **50** |
+| 包装 | `--en-top` / `--en-gap` | 自动 / 4px | 默认每行英文贴着自己那行中文底；要固定高度才给 `--en-top` |
+| 包装 | `--sizes`（标题） | 按行同字号 | 两行标题分主次，如 `"116,92"` |
 | 包装 | `--left`（关键词） | 90 | 往左/右挪 |
 | 包装 | 黄字表 | 按句 | 用户点名要/不要标黄 |
 | 包装 | `--en-font` | Work_Sans_ExtraBoldItalic | 换英文粗斜体 |
