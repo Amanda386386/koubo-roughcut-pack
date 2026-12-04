@@ -21,10 +21,15 @@ git clone https://github.com/Amanda386386/koubo-roughcut-pack.git
 
 ## 2. 装成 DSH 插件
 
-打开 DSH → **设置 → 插件 → 添加插件（Add plugin）→ 选择本地目录**，选 `koubo-roughcut-pack` 这个文件夹。
+两种装法：
+
+**A. 从 npm 装（推荐，更新方便）**——先按 [PUBLISH.md](PUBLISH.md) 把包发到 npm。
+DSH → **设置 → 插件 → 添加插件**，填包名 `dsh-koubo-roughcut-pack` 即可；以后发新版本在插件页更新。
+
+**B. 本地目录装**——DSH → **设置 → 插件 → 添加插件（Add plugin）→ 选择本地目录**，选 `koubo-roughcut-pack` 这个文件夹。
 装好后技能列表里应出现 `koubo-roughcut-pack`（中文名「口播粗剪与三件套包装」）。
 
-> 也可以让 DSH 里的 agent 用插件管理器的 `install_bundle`，target 填这个目录的绝对路径。
+> 也可以让 DSH 里的 agent 用插件管理器的 `install_bundle`，target 填目录绝对路径或 npm 包名。
 
 ## 3. 准备 Python 依赖
 

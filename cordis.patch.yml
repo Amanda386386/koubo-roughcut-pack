@@ -1,4 +1,4 @@
 - insert:
     - id: koubo-roughcut-pack
-      name: "@local/koubo-roughcut-pack"
+      name: "dsh-koubo-roughcut-pack"
       config: {}

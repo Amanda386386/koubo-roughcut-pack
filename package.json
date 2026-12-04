@@ -1,15 +1,49 @@
-﻿{
-  "name": "@local/koubo-roughcut-pack",
+{
+  "name": "dsh-koubo-roughcut-pack",
   "version": "1.3.2",
-  "private": true,
   "type": "module",
-  "description": "One-stop talking-head pipeline: rough cut, then Douyin caption packaging, delivered as a layered Jianying draft.",
+  "description": "One-stop talking-head pipeline for DeepSeek Harness: rough cut against the script, then Douyin caption packaging, delivered as a layered Jianying draft.",
+  "license": "MIT",
+  "author": "Amanda386386",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Amanda386386/koubo-roughcut-pack.git"
+  },
+  "homepage": "https://github.com/Amanda386386/koubo-roughcut-pack#readme",
+  "bugs": {
+    "url": "https://github.com/Amanda386386/koubo-roughcut-pack/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "jianying",
+    "capcut",
+    "video-editing",
+    "talking-head",
+    "rough-cut",
+    "chinese-subtitles",
+    "skill"
+  ],
   "exports": {
     ".": "./index.js",
+    "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "cordis.patch.yml", "locale", "icon.svg", "skills", "SETUP.md"],
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "skills",
+    "SETUP.md",
+    "PUBLISH.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.17.0"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
